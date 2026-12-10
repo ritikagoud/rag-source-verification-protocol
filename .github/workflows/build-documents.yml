@@ -7,11 +7,12 @@ on:
       - scripts/build_documents.py
       - .github/workflows/build-documents.yml
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   documents:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,3 +24,13 @@ jobs:
         with:
           name: rag-source-verification-handbook
           path: dist/
+      - name: Commit Word and PDF derivatives separately
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/RAG_Source_Verification_Protocol.docx
+          git diff --cached --quiet || git commit -m "docs: publish editable Word protocol"
+          git add dist/RAG_Source_Verification_Protocol.pdf
+          git diff --cached --quiet || git commit -m "docs: publish printable PDF protocol"
+          git pull --rebase origin main
+          git push origin HEAD:main
