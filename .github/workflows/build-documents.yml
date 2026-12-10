@@ -1,0 +1,25 @@
+name: Build PDF and Word handbook
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/RAG_Source_Verification_Protocol.md
+      - scripts/build_documents.py
+      - .github/workflows/build-documents.yml
+  workflow_dispatch:
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install python-docx reportlab
+      - run: python scripts/build_documents.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rag-source-verification-handbook
+          path: dist/
